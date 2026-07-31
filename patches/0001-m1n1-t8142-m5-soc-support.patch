@@ -1,0 +1,50 @@
+From 89fd6178aea99a378e8e5b109fc4422830140aab Mon Sep 17 00:00:00 2001
+From: sentaxic <sentaxic@gmail.com>
+Date: Sat, 1 Aug 2026 03:23:47 +0530
+Subject: [PATCH] soc: t8142: Add Apple M5 (T8142) SoC identification and CPU
+ start support
+
+Add the T8142 (Apple M5) chip-id and wire it into the CPU-start offset switch (shares the T8112-family cpu_start_off) so secondary CPUs start. Also add the early-debug UART base for target-specific builds.
+
+Derived from ADT recon on a MacBook Air (Mac17,3): chip-id 0x8142, UART0 @ 0x3a5200000.
+---
+ src/smp.c | 1 +
+ src/soc.h | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/src/smp.c b/src/smp.c
+index 531126e..f04a69a 100644
+--- a/src/smp.c
++++ b/src/smp.c
+@@ -281,6 +281,7 @@ void smp_start_secondaries(void)
+         case T8122:
+         case T8132:
+         case T8140:
++        case T8142:
+             cpu_start_off = CPU_START_OFF_T8112;
+             break;
+         case T6020:
+diff --git a/src/soc.h b/src/soc.h
+index b9babcc..baafef7 100644
+--- a/src/soc.h
++++ b/src/soc.h
+@@ -21,6 +21,7 @@
+ #define T8122 0x8122
+ #define T8132 0x8132
+ #define T8140 0x8140
++#define T8142 0x8142
+ #define T6000 0x6000
+ #define T6001 0x6001
+ #define T6002 0x6002
+@@ -47,6 +48,8 @@
+ #define EARLY_UART_BASE 0x3ad200000
+ #elif TARGET == T8140
+ #define EARLY_UART_BASE 0x385200000
++#elif TARGET == T8142
++#define EARLY_UART_BASE 0x3a5200000
+ #elif TARGET == T6034 || TARGET == T6031
+ #define EARLY_UART_BASE 0x391200000
+ #elif TARGET == T8015
+-- 
+2.54.0
+
