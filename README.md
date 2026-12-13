@@ -48,6 +48,9 @@ tools/extract_addrs.py Parse a macOS ioreg dump into an address map
 patches/               m1n1 T8142 SoC-support patch
 dts/t8142.dtsi         Minimal bring-up device tree for the SoC
 dts/t8142-j813.dts     MacBook Air (M5) machine device tree
+dts/t8142-j704.dts     MacBook Pro 14" (M5) machine device tree
+docs/address-map-j704.txt  J704 peripheral phys-address map (generated)
+docs/J704-vs-J813.md   Board differences, MacBook Pro vs MacBook Air
 ```
 
 Raw `ioreg`/`sysctl` dumps are intentionally **not** included: they contain
@@ -73,6 +76,17 @@ clang -E -nostdinc -Iinclude -Iarch/arm64/boot/dts -undef -D__DTS__ \
   -x assembler-with-cpp arch/arm64/boot/dts/apple/t8142-j813.dts \
   | dtc -I dts -O dtb -o t8142-j813.dtb -
 ```
+
+## Second board: MacBook Pro 14" (M5), J704 / Mac17,2
+
+Extracted the same way from a running `Mac17,2`. It is the same T8142 SoC:
+all 136 MMIO nodes the two boards share have identical base and size, so
+`t8142.dtsi` applies unchanged and J704 work is board-level only. Notable:
+J704 uses a **Broadcom BCM4387** for Wi-Fi/Bluetooth on PCIe (supported on
+other Apple machines by brcmfmac / hci_bcm4377), where J813 uses Apple
+`centauri` radios. J704 also has an SD reader, a 4th ACIO/USB-C instance and
+an HDMI path. See [`docs/J704-vs-J813.md`](docs/J704-vs-J813.md).
+`t8142-j704.dts` compiles cleanly with dtc 1.8.1; not booted.
 
 ## What's done vs. not
 

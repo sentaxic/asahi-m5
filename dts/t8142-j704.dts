@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: GPL-2.0+ OR MIT
+/*
+ * Apple MacBook Pro (14-inch, M5, 2025)
+ *
+ * target-type: J704   product: Mac17,2   SoC: T8142 (M5), chip-id 0x8142
+ *
+ * Minimal bring-up board file. It reuses the community T8142 SoC include
+ * (sentaxic/asahi-m5, dts/t8142.dtsi). 136 of the 142 peripheral nodes in
+ * that include's source map (taken from the M5 MacBook Air, J813) have the
+ * same physical base and size on this J704, read from macOS's IODeviceTree.
+ *
+ * NOT BOOTED. Compiles-to-be-checked; every value is provisional until it
+ * runs on hardware.
+ *
+ * Board-specific hardware present on J704 but not described yet (see
+ * docs/j704-vs-j813.md for addresses):
+ *   - Wi-Fi/Bluetooth: Broadcom BCM4387 on PCIe (wlan@0, bluetooth-pcie@0,1).
+ *     Same chip family Asahi already drives with brcmfmac/hci_bcm4377 on
+ *     M1 Pro/Max machines. The J813 Air uses Apple "centauri" radios instead.
+ *   - SD card reader on PCIe (pcie-sdreader@0)
+ *   - Extra PCIe-C root (apciec3) and APCIE2 PIO-DMA block
+ *   - 4th ACIO / ATC / USB-DRD instance (acio3, atc-phy3, atc3-*, usb-drd3,
+ *     dart-usb3) and atc-phy2 / atc2-dpxbar
+ *   - i2c0 (has "pcon0": likely the HDMI protocol converter) and
+ *     i2c4 ("avellino-*" devices, role unconfirmed)
+ *   - nub-spmi-a1 (carries "hpm3", a USB-C port controller)
+ *
+ * Copyright The Asahi Linux Contributors
+ */
+
+/dts-v1/;
+
+#include "t8142.dtsi"
+
+/ {
+	compatible = "apple,j704", "apple,t8142", "apple,arm-platform";
+	model = "Apple MacBook Pro (14-inch, M5, 2025)";
+
+	aliases {
+		serial0 = &serial0;
+	};
+
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		stdout-path = "serial0";
+	};
+};
